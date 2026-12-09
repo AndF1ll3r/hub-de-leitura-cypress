@@ -1,0 +1,8 @@
+{
+  "title": "Livro de teste Cypress",
+  "author": "Autor de teste EBAC",
+  "category": "Automação",
+  "description": "Registro temporário para validar o catálogo.",
+  "total_copies": 3,
+  "available_copies": 3
+}

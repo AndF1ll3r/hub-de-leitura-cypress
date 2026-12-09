@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "npx cypress run"
+    "test": "cypress run --spec cypress/e2e/exercicio.cy.js",
+    "cypress:open": "cypress open"
   },
   "keywords": [],
   "author": "",

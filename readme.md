@@ -4,8 +4,8 @@ Projeto de testes automatizados com Cypress para a API do Catálogo de Livros. E
 
 ## 📋 Pré-requisitos
 
-- Node.js (v14 ou superior)
-- npm ou yarn
+- Node.js 22 LTS (recomendado)
+- npm
 - Git
 
 ## 🚀 Como Baixar o Projeto
@@ -20,7 +20,7 @@ cd hub-de-leitura-api-teste-task
 Após clonar o repositório, instale as dependências do projeto:
 
 ```bash
-npm install
+npm ci
 ```
 
 Isso instalará o Cypress e todas as dependências necessárias definidas no `package.json`.
@@ -31,10 +31,11 @@ Isso instalará o Cypress e todas as dependências necessárias definidas no `pa
 .
 ├── cypress/
 │   ├── e2e/
-│   │   ├── exercicio.cy.js      # Arquivo com os testes a serem implementados
+│   │   ├── exercicio.cy.js      # Seis cenários do Catálogo
 │   │   └── usuarios.cy.js       # Exemplo de testes de usuários
 │   ├── fixtures/
-│   │   └── example.json         # Dados de teste (fixtures)
+│   │   ├── livro.json           # Dados base para os livros temporários
+│   │   └── example.json         # Exemplo original de fixture
 │   └── support/
 │       ├── commands.js          # Comandos customizados do Cypress
 │       └── e2e.js              # Configurações de suporte
@@ -45,7 +46,11 @@ Isso instalará o Cypress e todas as dependências necessárias definidas no `pa
 
 ## 📝 Como Executar os Testes
 
-### Executar todos os testes (modo headless)
+Inicie a [API do Hub de Leitura](https://github.com/EBAC-QE/hub-de-leitura-api) em outro terminal com `npm start`, na pasta da API. Use o banco inicial, que inclui livros de Fantasia e de George Orwell. A configuração padrão do Cypress aponta para `http://localhost:3000/api/`. Se usar outra porta, ajuste `CYPRESS_BASE_URL` ou passe `--config baseUrl=http://localhost:3100/api/` ao Cypress.
+
+A suíte usa as contas de teste que vêm com a API local. Para outro banco de testes, configure as variáveis de ambiente `CYPRESS_ADMIN_EMAIL`, `CYPRESS_ADMIN_PASSWORD`, `CYPRESS_LEITOR_EMAIL` e `CYPRESS_LEITOR_PASSWORD`.
+
+### Executar os seis cenários do Catálogo (modo headless)
 
 ```bash
 npm test
@@ -71,7 +76,7 @@ npx cypress run --spec "cypress/e2e/exercicio.cy.js"
 
 ## ✏️ Como Fazer o Exercício
 
-O arquivo [cypress/e2e/exercicio.cy.js](cypress/e2e/exercicio.cy.js) contém 6 testes para a API de Catálogo de Livros que precisam ser implementados:
+O arquivo [cypress/e2e/exercicio.cy.js](cypress/e2e/exercicio.cy.js) implementa os seis cenários do enunciado:
 
 ### 1️⃣ **GET - Deve listar livros com filtros e paginação**
 - **Objetivo:** Verificar que a API retorna lista de livros com filtros por categoria e autores funcionando
@@ -102,6 +107,8 @@ O arquivo [cypress/e2e/exercicio.cy.js](cypress/e2e/exercicio.cy.js) contém 6 t
 - **Objetivo:** Validar que um livro pode ser removido do catálogo
 - **O que fazer:** Fazer uma requisição DELETE para `/api/books/{id}`
 - **Validações:** Verificar status 200, livro removido, apenas admin pode deletar
+
+Os cenários administrativos testam as duas contas. O leitor recebe `403` ao tentar criar, alterar ou remover um livro. A suíte cria livros temporários e remove seus próprios registros. O cenário de exclusão confirma a remoção com uma consulta que retorna `404`.
 
 ## 🔑 Autenticação
 
@@ -145,7 +152,7 @@ Isso obterá um token que pode ser usado nas requisições que exigem autentica�
 
 - **Testes falhando por autenticação?** Verifique se o comando `cy.geraToken()` está funcionando
 - **Erro de conexão?** Certifique-se de que o servidor da API está rodando
-- **Imports não encontrados?** Execute `npm install` novamente
+- **Imports não encontrados?** Execute `npm ci` novamente
 
 ## 📖 Documentação Útil
 

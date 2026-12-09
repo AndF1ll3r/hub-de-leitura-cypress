@@ -52,3 +52,12 @@ Cypress.Commands.add('geraToken', (email, senha) => {
             return response.body.user.id
         })
  })
+
+Cypress.Commands.add('catalogo', (method, { id, token, ...opcoes } = {}) => {
+    return cy.request({
+        method,
+        url: id === undefined ? 'books' : `books/${id}`,
+        ...opcoes,
+        headers: token ? { Authorization: token } : {},
+    })
+})
