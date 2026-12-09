@@ -34,3 +34,9 @@ npm test
 Para rodar pela interface do Cypress, use `npm run cypress:open` e selecione `exercicio.cy.js`. O resultado esperado é **6 passing**.
 
 A suíte usa as contas de teste da API local. Se precisar trocar essas contas, configure `CYPRESS_ADMIN_EMAIL`, `CYPRESS_ADMIN_PASSWORD`, `CYPRESS_LEITOR_EMAIL` e `CYPRESS_LEITOR_PASSWORD`.
+
+## GitHub Actions
+
+O [workflow](.github/workflows/cypress-ci.yml) roda a cada push e pull request. Ele baixa a API da EBAC, sobe o servidor no runner e espera o catálogo responder antes de executar `npm test`. Assim dá para rodar os mesmos seis casos sem precisar deixar a API aberta no meu computador.
+
+Para ver o resultado, abra a aba **Actions** e clique na execução de **Testes Cypress**. Se algum caso falhar, abra a etapa dos testes para ver a asserção que falhou.

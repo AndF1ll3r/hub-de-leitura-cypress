@@ -1,0 +1,70 @@
+name: Testes Cypress
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  catalogo:
+    name: API do Catálogo de Livros
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o projeto de testes
+        uses: actions/checkout@v4
+
+      - name: Baixar a API do Hub de Leitura
+        uses: actions/checkout@v4
+        with:
+          repository: EBAC-QE/hub-de-leitura-api
+          ref: 720eb212a9831f93784fb501f4e43a1903224f6e
+          path: hub-api
+          persist-credentials: false
+
+      - name: Configurar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            hub-api/package-lock.json
+
+      - name: Instalar dependências
+        run: |
+          npm ci
+          npm ci --prefix hub-api
+
+      - name: Iniciar a API e rodar os testes
+        env:
+          PORT: '3000'
+          CYPRESS_BASE_URL: http://localhost:3000/api/
+        run: |
+          npm start --prefix hub-api > "$RUNNER_TEMP/hub-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 2 "${CYPRESS_BASE_URL}books?limit=1" > /dev/null; then
+              npm test
+              exit $?
+            fi
+            if ! kill -0 "$api_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          echo "A API não respondeu na porta $PORT."
+          exit 1
+
+      - name: Mostrar log da API em caso de falha
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/hub-api.log" ]; then
+            cat "$RUNNER_TEMP/hub-api.log"
+          fi
