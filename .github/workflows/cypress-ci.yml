@@ -15,10 +15,10 @@ jobs:
 
     steps:
       - name: Baixar o projeto de testes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Baixar a API do Hub de Leitura
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: EBAC-QE/hub-de-leitura-api
           ref: 720eb212a9831f93784fb501f4e43a1903224f6e
@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Configurar o Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
