@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "cypress run --spec cypress/e2e/exercicio.cy.js",
-    "cypress:open": "cypress open"
+    "test": "cypress run",
+    "cypress:open": "cypress open",
+    "test:bdd": "cypress run --spec \"cypress/e2e/*.feature\""
   },
   "keywords": [],
   "author": "",
@@ -14,5 +15,10 @@
   "dependencies": {
     "cypress": "^15.9.0",
     "cypress-plugin-api": "^2.11.2"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "esbuild": "^0.28.2"
   }
 }

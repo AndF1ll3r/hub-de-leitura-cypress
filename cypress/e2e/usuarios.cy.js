@@ -100,18 +100,20 @@ describe('POST - Teste de API - Gestão de Usuários', () => {
 
 describe('PUT - Teste de API - Gestão de Usuários', () => {
     it('Deve atualizar um usuário com sucesso', () => {
-        cy.api({
-            method: 'PUT',
-            url: 'users/10',
-            headers: { 'Authorization': token },
-            body: {
-                name: "Fabio Araujo Alterado",
-                email: "fabio.novo.alterado@email.com",
-                password: "novaSenha123alterada"
-            }
-        }).should(response => {
-            expect(response.status).to.equal(200)
-            expect(response.body.message).to.equal('Usuário atualizado com sucesso.')
+        cy.cadastrarUsuario("Leitor", `leitor-${Date.now()}@example.com`, "senha123").then(userId => {
+            cy.api({
+                method: 'PUT',
+                url: `users/${userId}`,
+                headers: { 'Authorization': token },
+                body: {
+                    name: "Fabio Araujo Alterado",
+                    email: `alterado-${userId}@example.com`,
+                    password: "novaSenha123alterada"
+                }
+            }).should(response => {
+                expect(response.status).to.equal(200)
+                expect(response.body.message).to.equal('Usuário atualizado com sucesso.')
+            })
         })
     });
 
@@ -138,14 +140,16 @@ describe('PUT - Teste de API - Gestão de Usuários', () => {
 });
 
 describe('DELETE - Teste de API - Gestão de Usuários', () => {
-    it.skip('Deve excluir um usuário com sucesso', () => {
-        cy.api({
-            method: 'DELETE',
-            url: 'users/31',
-            headers: { 'Authorization': token }
-        }).should(response => {
-            expect(response.status).to.equal(200)
-            expect(response.body.message).to.equal('Usuário removido com sucesso.')
+    it('Deve excluir um usuário com sucesso', () => {
+        cy.cadastrarUsuario("Leitor", `leitor-${Date.now()}@example.com`, "senha123").then(userId => {
+            cy.api({
+                method: 'DELETE',
+                url: `users/${userId}`,
+                headers: { 'Authorization': token }
+            }).should(response => {
+                expect(response.status).to.equal(200)
+                expect(response.body.message).to.equal('Usuário removido com sucesso.')
+            })
         })
     });
 
