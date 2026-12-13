@@ -46,16 +46,40 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          HAS_TOKEN: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          if [[ -z "$USERNAME" || "$HAS_TOKEN" != true ]]; then
+          if [[ -z "$USERNAME" || -z "$HUB_TOKEN" ]]; then
             echo "::warning::Configure DOCKERHUB_USERNAME e DOCKERHUB_TOKEN para publicar."
             if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
             exit 0
           fi
           [[ "$USERNAME" =~ ^[a-z0-9_-]+$ ]]
-          repo="$USERNAME/hub-de-leitura-cypress"
-          curl -fsS "https://hub.docker.com/v2/repositories/$repo/" | jq -e '.is_private == false'
+          python3 - <<'PYTHON'
+          import json, os, urllib.request, urllib.error
+          user = os.environ["USERNAME"]
+          name = "hub-de-leitura-cypress"
+          root = "https://hub.docker.com/v2/"
+          path = f"namespaces/{user}/repositories"
+          def hub(endpoint, data=None, token=None):
+              headers = {"Content-Type": "application/json"}
+              if token:
+                  headers["Authorization"] = "Bearer " + token
+              body = json.dumps(data).encode() if data else None
+              request = urllib.request.Request(root + endpoint, body, headers)
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.loads(response.read() or b"{}")
+
+          try:
+              repo = hub(f"{path}/{name}")
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              auth = hub("auth/token", {"identifier": user, "secret": os.environ["HUB_TOKEN"]})
+              hub(path, {"namespace": user, "name": name, "is_private": False}, auth["access_token"])
+              repo = hub(f"{path}/{name}")
+          if repo.get("is_private") is not False:
+              raise SystemExit("Visibilidade pública não confirmada.")
+          PYTHON
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3
         if: steps.hub.outputs.publish == 'true'
