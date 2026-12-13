@@ -20,8 +20,8 @@ jobs:
       - name: Baixar a API do Hub de Leitura
         uses: actions/checkout@v5
         with:
-          repository: EBAC-QE/hub-de-leitura-api
-          ref: 720eb212a9831f93784fb501f4e43a1903224f6e
+          repository: EBAC-QE/hub-de-leitura-integrado
+          ref: 5b69f92b763e50e3404778fb56c9c359793d37cb
           path: hub-api
           persist-credentials: false
 

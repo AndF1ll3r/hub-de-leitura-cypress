@@ -6,7 +6,8 @@
   "scripts": {
     "test": "cypress run",
     "cypress:open": "cypress open",
-    "test:bdd": "cypress run --spec \"cypress/e2e/*.feature\""
+    "test:bdd": "cypress run --spec \"cypress/e2e/*.feature\"",
+    "test:avancado": "cypress run --spec cypress/e2e/painel.cy.js"
   },
   "keywords": [],
   "author": "",

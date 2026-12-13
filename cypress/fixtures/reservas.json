@@ -1,0 +1,10 @@
+{
+  "reservations": [{
+    "id": 71,
+    "title": "O Alienista",
+    "author": "Machado de Assis",
+    "reservation_date": "2026-03-10T12:00:00Z",
+    "status": "active"
+  }],
+  "statistics": { "active": 1, "returned": 0, "overdue": 0, "expired": 0 }
+}
