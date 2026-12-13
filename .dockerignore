@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!cypress.config.js
+!cypress/
+!cypress/e2e/
+!cypress/e2e/**
+!cypress/support/
+!cypress/support/**
+!cypress/fixtures/
+!cypress/fixtures/**
+**/.env*
+**/cypress.env.json
