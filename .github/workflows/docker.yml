@@ -69,16 +69,16 @@ jobs:
               with urllib.request.urlopen(request, timeout=30) as response:
                   return json.loads(response.read() or b"{}")
 
+          auth = hub("auth/token", {"identifier": user, "secret": os.environ["HUB_TOKEN"]})
           try:
-              repo = hub(f"{path}/{name}")
+              repo = hub(f"{path}/{name}", token=auth["access_token"])
           except urllib.error.HTTPError as error:
               if error.code != 404:
                   raise
-              auth = hub("auth/token", {"identifier": user, "secret": os.environ["HUB_TOKEN"]})
-              hub(path, {"namespace": user, "name": name, "is_private": False}, auth["access_token"])
-              repo = hub(f"{path}/{name}")
-          if repo.get("is_private") is not False:
-              raise SystemExit("Visibilidade pública não confirmada.")
+              print("Primeiro envio para este repositório.")
+          else:
+              if repo.get("is_private") is not False:
+                  raise SystemExit("O repositório deve ser público.")
           PYTHON
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3
@@ -97,3 +97,4 @@ jobs:
           done
           curl -fsS --retry 5 --retry-all-errors --retry-delay 3 \
             "https://hub.docker.com/v2/repositories/$REPO/tags/$GITHUB_SHA" -o /dev/null
+          curl -fsS "https://hub.docker.com/v2/repositories/$REPO/" | jq -e '.is_private == false'
