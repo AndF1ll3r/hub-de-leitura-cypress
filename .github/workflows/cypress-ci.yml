@@ -58,7 +58,7 @@ jobs:
               echo "::error::Configure CYPRESS_PROJECT_ID e CYPRESS_RECORD_KEY neste repositório."
               exit 1
             fi
-            flags=(--record --tag "EBAC,API" --ci-build-id "API-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+            flags=(--record --tag "EBAC,API")
           fi
           npm start --prefix hub-api > "$RUNNER_TEMP/hub-api.log" 2>&1 &
           api_pid=$!
